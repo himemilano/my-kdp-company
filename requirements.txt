@@ -1,6 +1,6 @@
+# 企画・設計パイプライン（main.py）が使うライブラリだけに絞った構成。
+# 旧PDF生成系（reportlab / rlpycairo / Pillow / pypdf）は本線から外したため削除。
+# rlpycairo が pycairo のビルドを要求し、cairo ライブラリのない環境で
+# pip install が失敗するのが、2026-12-05 の実行エラーの原因だった。
 google-genai
-reportlab
 PyYAML
-Pillow
-rlpycairo
-pypdf
