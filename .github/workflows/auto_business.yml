@@ -8,6 +8,11 @@ on:
         required: false
         default: ''
         type: string
+      project_theme:
+        description: '作りたい物のテーマ・要望（日本語OK。例: ハサミ練習帳。対象3〜5歳、直線→曲線→形の順で難しく）。空欄なら企画部が戦略教科書から提案します'
+        required: false
+        default: ''
+        type: string
 
 jobs:
   build-kdp-design-package:
@@ -32,6 +37,7 @@ jobs:
         env:
           GEMINI_API_KEY_MY_KDP: ${{ secrets.GEMINI_API_KEY_MY_KDP }}
           PROJECT_SLUG: ${{ inputs.project_slug }}
+          PROJECT_THEME: ${{ inputs.project_theme }}
 
       - name: Commit and push design package
         if: always()
