@@ -2,9 +2,15 @@ name: Auto KDP Business Pipeline
 
 on:
   workflow_dispatch:
+    inputs:
+      project_slug:
+        description: 'プロジェクトのスラッグ（例: 03_cozy_cats）。空欄の場合は日付ベースで自動採番されます'
+        required: false
+        default: ''
+        type: string
 
 jobs:
-  build-kdp-assets:
+  build-kdp-design-package:
     runs-on: ubuntu-latest
 
     steps:
@@ -16,29 +22,26 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install system dependencies for ReportLab / Cairo
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libcairo2-dev pkg-config python3-dev fonts-noto-cjk 
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Run main orchestration & PDF build
+      - name: Run planning & design pipeline
         run: python main.py
         env:
           GEMINI_API_KEY_MY_KDP: ${{ secrets.GEMINI_API_KEY_MY_KDP }}
+          PROJECT_SLUG: ${{ inputs.project_slug }}
 
-      - name: Commit and push all generated assets and PDFs securely
+      - name: Commit and push design package
+        if: always()
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          # 仮想環境内で生成されたすべての変更・新規ファイルを完全捕捉
+
+          # 生成された設計パッケージ・QAレポート・教訓ログの変更をすべて捕捉
           git add -A
-          
+
           # 変更がある場合のみ確実にコミット＆プッシュ
-          git commit -m "✨ Auto-generated project KDP assets and PDFs via GitHub Actions [skip ci]" || echo "No changes to commit"
+          git commit -m "✨ Auto-generated KDP design package via GitHub Actions [skip ci]" || echo "No changes to commit"
           git push
