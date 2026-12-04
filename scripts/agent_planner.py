@@ -22,17 +22,28 @@ def _load_page_count(default=50):
         return default
 
 
-def run_planner_agent(project_slug):
+def run_planner_agent(project_slug, project_theme=""):
     print(f"📋 [Planner Agent] プロジェクト '{project_slug}' の企画立案を開始中...")
+    if project_theme and project_theme.strip():
+        print(f"🎯 テーマ・要望: {project_theme.strip()}")
 
     knowledge_text = _read_text("knowledge/4_genre_strategy.md")
     lessons_text = _read_text("knowledge/lessons_learned.md")
     page_count = _load_page_count()
 
+    theme_block = ""
+    if project_theme and project_theme.strip():
+        theme_block = f"""
+    【今回のテーマ・要望（最優先で反映すること）】
+    {project_theme.strip()}
+
+    ※ プロジェクト名 '{project_slug}' はフォルダ名にすぎません。企画の内容は、上記のテーマ・要望を中心に組み立ててください。テーマが戦略教科書の想定ジャンルと異なる場合も、テーマを優先し、教科書からは品質基準や市場向けの考え方だけを適用してください。
+    """
+
     prompt = f"""
     あなたはAmazon KDPのトッププロデューサー兼エージェントです。
     以下の組織の戦略教科書と過去の学びを完全に遵守し、新規プロジェクト '{project_slug}' のための企画書（Markdown形式）を生成してください。
-
+    {theme_block}
     【組織の戦略教科書】
     {knowledge_text}
 
