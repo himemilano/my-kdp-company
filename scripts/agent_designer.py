@@ -23,26 +23,16 @@ def load_page_count(default=50):
 
 
 def run_designer_agent(project_slug):
-    """
-    企画書（01_plan.md）をもとに、詳細設計書（02_design.md）と
-    画像生成プロンプト集（03_prompts.md）を生成する。
-    Gemini 呼び出しは 2 回（設計書 1 回＋プロンプト集 1 回）。
-    """
+    """企画書から詳細設計書とプロンプト集を生成する。Gemini 呼び出しは 2 回。"""
     print(f"🎨 [Designer Agent] プロジェクト '{project_slug}' の詳細設計を開始中...")
-
     project_root = f"projects/{project_slug}"
-    plan_path = os.path.join(project_root, "01_plan.md")
-    plan_text = _read_text(plan_path)
+    plan_text = _read_text(os.path.join(project_root, "01_plan.md"))
     if not plan_text:
-        raise RuntimeError(
-            f"企画書が見つかりません: {plan_path}（Planner を先に実行してください）"
-        )
-
+        raise RuntimeError("企画書が見つかりません（Planner を先に実行してください）")
     knowledge_text = _read_text("knowledge/4_genre_strategy.md")
     lessons_text = _read_text("knowledge/lessons_learned.md")
     page_count = load_page_count()
 
-    # ---- 呼び出し 1: 詳細設計書 02_design.md ----
     design_prompt = f"""
     あなたはAmazon KDP向け塗り絵本の専門デザイナーです。
     以下の企画書・戦略教科書・過去の学びに基づき、プロジェクト '{project_slug}' の
@@ -70,14 +60,12 @@ def run_designer_agent(project_slug):
        - テキストページの行は、モチーフ欄にそのページのタイトル/解説テーマを書くこと
     5. 「## 制作時の注意点」: 裁ち落とし（ブリード）領域への線画のはみ出し禁止、バーコード領域など、印刷工程上の注意
     """
-
     design_text = generate_text(design_prompt, agent_name="Designer Agent")
     design_path = os.path.join(project_root, "02_design.md")
     with open(design_path, "w", encoding="utf-8") as f:
         f.write(design_text)
     print(f"✅ 詳細設計書を作成しました: {design_path}")
 
-    # ---- 呼び出し 2: 画像生成プロンプト集 03_prompts.md ----
     prompts_prompt = f"""
     あなたは画像生成AIのプロンプトエンジニアです。
     以下の詳細設計書に基づき、プロジェクト '{project_slug}' の画像生成プロンプト集を
@@ -98,3 +86,9 @@ def run_designer_agent(project_slug):
        単体でコピーしてそのまま画像生成に使える完結した文章にすること。
        テキストページ分のプロンプトは不要。
     """
+    prompts_text = generate_text(prompts_prompt, agent_name="Designer Agent")
+    prompts_path = os.path.join(project_root, "03_prompts.md")
+    with open(prompts_path, "w", encoding="utf-8") as f:
+        f.write(prompts_text)
+    print(f"✅ 画像生成プロンプト集を作成しました: {prompts_path}")
+    return {"design": design_text, "prompts": prompts_text}
