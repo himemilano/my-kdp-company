@@ -37,10 +37,21 @@ def run_planner_agent(project_slug):
     - ページ構成案の概要
     """
 
-    response = client.models.generate_content(
-        model='gemini-2.5-flash',
-        contents=prompt,
-    )
+    # 主モデル gemini-3.8-flash で生成し、失敗した場合は予備の gemini-3.6-flash に切り替える
+    response = None
+    last_error = None
+    for model_name in ('gemini-3.8-flash', 'gemini-3.6-flash'):
+        try:
+            response = client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+            )
+            break
+        except Exception as e:
+            print(f"⚠️ [Planner Agent] {model_name} で生成に失敗: {e}")
+            last_error = e
+    if response is None:
+        raise last_error
     
     project_root = f"projects/{project_slug}"
     workspace_dir = os.path.join(project_root, "kdp_workspace")
